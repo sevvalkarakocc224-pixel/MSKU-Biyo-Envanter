@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MSKÜ Biyoloji Bölümü — Biyo-Envanter Takip Sistemi</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="mod-izleme">
+<!-- Arka Plan Biyolojik Desen Katmanı -->
+<div class="biyo-arka-plan" aria-hidden="true"></div>
+
+<!-- Ana Uygulama Kabuğu -->
+<div id="uygulama-kabugu" class="sayfa-kabugu">
+<!-- Üst Navigasyon -->
+<header class="ust-bar">
+<div class="marka-alani">
+<div class="logo-cerceve">
+<img src="logo.png" alt="MSKÜ Logosu" class="logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+<span class="logo-yedek" aria-hidden="true">🧬</span>
+</div>
+<div class="marka-metin">
+<div class="ust-etiketler">
+<span class="bolum-rozet">MSKÜ Biyoloji Bölümü</span>
+<span class="canli-rozet"><i class="canli-nokta"></i> Canlı Firestore</span>
+<span id="mod-rozet" class="yetki-rozet yetki-kilitli">🔭 İzleme Modu</span>
+</div>
+<h1>Biyo-Envanter Takip Sistemi</h1>
+</div>
+</div>
+
+<nav class="ust-aksiyonlar" aria-label="Bilgi ve yetki menüsü">
+<button type="button" id="btn-hakkinda" class="nav-btn">🔬 Sistem Hakkında</button>
+<button type="button" id="btn-kullanim" class="nav-btn">📖 Kullanım Kılavuzu</button>
+<button type="button" id="btn-sifre-portali" class="nav-btn nav-btn-vurgu">🔐 Şifre Girişi</button>
+</nav>
+</header>
+
+<!-- Biyoloji Temalı Hero Bandı -->
+<section class="karsilama-bandi">
+<div class="hero-icerik">
+<span id="hero-mod-etiket" class="hero-mod-etiket">🌿 BİYOLOJİK GÖZLEM &amp; KEŞİF EKRANI</span>
+<h2 id="hero-baslik">Laboratuvar Reaktifleri ve Kimyasal Envanter Kontrol Merkezi</h2>
+<p id="hero-aciklama">Tampon çözeltiler, enzimler, boyalar ve kimyasal stoklarını keyifle keşfet; kartlara tıklayarak açılış ve giriş durumlarına göre filtrele.</p>
+
+<div id="izleme-eglence-bari" class="izleme-eglence-bari">
+<span class="eglence-rozet">🧫 Kartlara tıkla &amp; filtrele</span>
+<span class="eglence-rozet">🧪 Formülleri incele</span>
+<button type="button" id="btn-biyo-not" class="biyo-not-btn">💡 Rastgele Biyo-Not</button>
+<span id="biyo-not-metin" class="biyo-not-metin">Agaroz jel elektroforezinde DNA parçaları boyutlarına göre ayrılır.</span>
+</div>
+
+<div id="yetkili-durum-bari" class="yetkili-durum-bari gizli-bolum">
+<span>⚙️ Kayıt Ekleme Aktif</span>
+<span>✏️ Tarih &amp; Miktar Güncelleme</span>
+<span>🛒 Sipariş Hazırlama</span>
+</div>
+</div>
+
+<!-- Dekoratif DNA & Hücre SVG İllüstrasyonu -->
+<div class="hero-gorsel" aria-hidden="true">
+<svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg" class="dna-svg">
+<circle cx="90" cy="90" r="78" stroke="rgba(255,255,255,0.16)" stroke-width="1.5" stroke-dasharray="6 6"/>
+<circle cx="90" cy="90" r="56" stroke="rgba(167,243,208,0.22)" stroke-width="1"/>
+<path d="M58 34C58 64 122 64 122 90C122 116 58 116 58 146" stroke="#6ee7b7" stroke-width="4" stroke-linecap="round"/>
+<path d="M122 34C122 64 58 64 58 90C58 116 122 116 122 146" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+<line x1="65" y1="48" x2="115" y2="48" stroke="#a7f3d0" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="74" y1="64" x2="106" y2="64" stroke="#a7f3d0" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="74" y1="116" x2="106" y2="116" stroke="#a7f3d0" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="65" y1="132" x2="115" y2="132" stroke="#a7f3d0" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="58" cy="34" r="4.5" fill="#34d399"/>
+<circle cx="122" cy="34" r="4.5" fill="#ffffff"/>
+<circle cx="58" cy="146" r="4.5" fill="#34d399"/>
+<circle cx="122" cy="146" r="4.5" fill="#ffffff"/>
+</svg>
+</div>
+</section>
+
+<main class="ana-icerik">
+<!-- Özet KPI Kartları -->
+<section class="ozet-kutular" aria-label="Stok durum özeti">
+<div class="ozet-kutu aktif-filtre" data-filtre="hepsi" role="button" tabindex="0">
+<div class="ozet-ust">
+<span class="ozet-baslik">Toplam Envanter</span>
+<span class="ozet-ikon">🧪</span>
+</div>
+<strong id="toplam-stok" class="ozet-sayi">0</strong>
+<span class="ozet-alt">Tüm kayıtlı reaktif ve kimyasallar</span>
+</div>
+
+<div class="ozet-kutu acilmis-kutu" data-filtre="acilmis" role="button" tabindex="0">
+<div class="ozet-ust">
+<span class="ozet-baslik">Açılmış Malzeme</span>
+<span class="ozet-ikon">🔓</span>
+</div>
+<strong id="acilmis-sayi" class="ozet-sayi">0</strong>
+<span class="ozet-alt">Açılış tarihi girilmiş stoklar</span>
+</div>
+
+<div class="ozet-kutu kapali-kutu" data-filtre="kapali" role="button" tabindex="0">
+<div class="ozet-ust">
+<span class="ozet-baslik">Açılmamış / Kapalı</span>
+<span class="ozet-ikon">🔒</span>
+</div>
+<strong id="kapali-sayi" class="ozet-sayi">0</strong>
+<span class="ozet-alt">Henüz açılış tarihi girilmemiş</span>
+</div>
+
+<div class="ozet-kutu bilgi-kutu" data-filtre="girissiz" role="button" tabindex="0">
+<div class="ozet-ust">
+<span class="ozet-baslik">Giriş Tarihi Yok</span>
+<span class="ozet-ikon">📋</span>
+</div>
+<strong id="girissiz-sayi" class="ozet-sayi">0</strong>
+<span class="ozet-alt">Depo giriş tarihi belirtilmemiş</span>
+</div>
+</section>
+
+<!-- Yeni Kimyasal / Reaktif Ekleme Kartı (Yetkili Modunda Görünür) -->
+<section id="yonetim-form-bolumu" class="kart form-karti gizli-bolum" aria-hidden="true">
+<div class="kart-baslik">
+<div class="kart-baslik-sol">
+<span class="panel-etiket">YETKİLİ KONTROL MASASI</span>
+<h2>🧬 Yeni Reaktif / Kimyasal Kaydı</h2>
+<p class="kart-alt-metin">Laboratuvar stoğuna yeni kimyasal, boya, enzim veya tampon çözelti ekleyin.</p>
+</div>
+<button type="button" id="form-gizle-btn" class="sekme-btn" aria-expanded="true">Formu Daralt ▲</button>
+</div>
+
+<div id="form-govde">
+<form id="kimyasal-form" class="stok-form">
+<div class="alan">
+<label for="ad">Kimyasal / Reaktif Adı *</label>
+<input type="text" id="ad" placeholder="Örn. Etidyum Bromür, Agaroz, Etanol" required>
+</div>
+
+<div class="alan">
+<label for="marka">Marka / Üretici *</label>
+<input type="text" id="marka" placeholder="Örn. Sigma-Aldrich, Merck, Thermo" required>
+</div>
+
+<div class="alan">
+<label for="formul">Formül / Katalog Kodu *</label>
+<input type="text" id="formul" placeholder="Örn. C2H5OH veya MgCl2" required>
+</div>
+
+<div class="alan">
+<label for="miktar">Miktar (mL / µL / g) *</label>
+<input type="text" id="miktar" placeholder="Örn. 500 mL, 100 g, 500 U" required>
+</div>
+
+<div class="alan">
+<label for="tehlike">Biyogüvenlik / Tehlike Sınıfı</label>
+<select id="tehlike">
+<option value="Standart">🟢 Standart / Düşük Risk</option>
+<option value="Yanıcı">🔥 Yanıcı / Parlayıcı</option>
+<option value="Aşındırıcı">🧪 Aşındırıcı / Asit-Baz</option>
+<option value="Toksik">☠️ Toksik / Mutajen</option>
+<option value="Biyolojik Tehlike">☣️ Biyolojik Tehlike (Biohazard)</option>
+<option value="Işığa Duyarlı">🌑 Işığa / Neme Duyarlı</option>
+</select>
+</div>
+
+<div class="alan">
+<label for="giris-tarihi">Depoya Giriş Tarihi</label>
+<input type="date" id="giris-tarihi" title="Depoya giriş tarihi">
+</div>
+
+<div class="alan">
+<label for="saklama">Saklama Koşulu *</label>
+<input type="text" id="saklama" placeholder="Örn. -20°C, karanlık, desikatör" required>
+</div>
+
+<div class="alan">
+<label for="laboratuvar">Bulunduğu Laboratuvar *</label>
+<input type="text" id="laboratuvar" placeholder="Örn. Moleküler Biyoloji Lab. veya Öğrenci Lab. 1" required>
+</div>
+
+<div class="alan form-tam-alan">
+<label for="ekleyen">Sisteme Giren Kişi *</label>
+<input type="text" id="ekleyen" placeholder="Örn. Arş. Gör. Şevval Karakoç" required>
+</div>
+
+<div class="form-gonder">
+<button type="submit" id="ekle-submit-btn" class="birincil-btn">+ Envantere Ekle</button>
+</div>
+</form>
+
+<div class="saklama-chipleri">
+<span class="chip-etiket">Hızlı saklama seçimi:</span>
+<button type="button" class="saklama-chip" data-deger="+4°C (Buzdolabı)">❄️ +4°C</button>
+<button type="button" class="saklama-chip" data-deger="-20°C (Derin Dondurucu)">🧊 -20°C</button>
+<button type="button" class="saklama-chip" data-deger="-80°C (Ultra Dondurucu)">🧬 -80°C</button>
+<button type="button" class="saklama-chip" data-deger="Karanlık / Serin">🌑 Karanlık / Serin</button>
+<button type="button" class="saklama-chip" data-deger="Desikatör / Kuru">💧 Desikatör / Kuru</button>
+<button type="button" class="saklama-chip" data-deger="Çeker Ocak / Havalandırmalı">💨 Çeker Ocak</button>
+<button type="button" class="saklama-chip" data-deger="Oda Sıcaklığı (20-25°C)">🌡️ Oda Sıcaklığı</button>
+</div>
+</div>
+</section>
+
+<!-- Güncel Stok Listesi Kartı -->
+<section id="liste-karti" class="kart">
+<div class="kart-baslik">
+<div class="kart-baslik-sol">
+<span id="liste-mod-etiket" class="panel-etiket">GÖZLENEBİLİR STOK KATALOĞU</span>
+<h2>🧫 Güncel Laboratuvar Stok Listesi</h2>
+<p class="kart-alt-metin"><span id="goruntulenen-sayi">0</span> kayıt listeleniyor</p>
+</div>
+<div class="kart-aksiyonlar">
+<button type="button" id="btn-siparis-ust" class="ikincil-btn gizli-bolum">🛒 Sipariş Oluştur</button>
+<button type="button" id="csv-indir-btn" class="ikincil-btn">📥 CSV İndir (Excel)</button>
+</div>
+</div>
+
+<div class="arama-satiri">
+<div class="arama-kutusu">
+<span class="arama-ikon" aria-hidden="true">🔍</span>
+<input type="search" id="arama" placeholder="Kimyasal adı, marka, formül, sisteme giren kişi, tehlike veya laboratuvar ara...">
+</div>
+<select id="siralama-sec" class="siralama-sec" aria-label="Sıralama ölçütü">
+<option value="yeni">En Yeni Eklenen</option>
+<option value="ad">İsme Göre (A-Z)</option>
+<option value="giris">Depo Giriş Tarihine Göre</option>
+<option value="acilis">Açılış Tarihine Göre</option>
+</select>
+</div>
+
+<div class="tablo-kapsayici">
+<table>
+<thead>
+<tr>
+<th>Kimyasal &amp; Giren Kişi</th>
+<th>Biyogüvenlik / Tehlike</th>
+<th>Formül</th>
+<th>Miktar</th>
+<th>Depo Giriş &amp; Açılış Tarihi</th>
+<th>Saklama &amp; Laboratuvar</th>
+<th id="islemler-baslik" class="gizli-bolum">İşlemler</th>
+</tr>
+</thead>
+<tbody id="stok-listesi"></tbody>
+</table>
+</div>
+</section>
+</main>
+
+<footer class="sayfa-alt">
+<div class="alt-siparis-bari">
+<p>Muğla Sıtkı Koçman Üniversitesi • Biyoloji Bölümü Biyo-Envanter Takip Sistemi</p>
+<a href="https://www.merckmillipore.com/TR/en" target="_blank" rel="noopener noreferrer" class="alt-siparis-btn">🛒 Fiyatlara Göz At</a>
+</div>
+</footer>
+</div>
+
+<!-- Bulanık Arka Plan & Okul Amblemi Şifre Portalı -->
+<div id="sifre-portali-katmani" class="portal-katmani" aria-hidden="true">
+<div class="portal-karti">
+<button type="button" id="portal-kapat-btn" class="portal-kapat" aria-label="İzleme moduna dön">✕ İzleme Moduna Dön</button>
+
+<div class="portal-logo-cerceve">
+<img src="logo.png" alt="Muğla Sıtkı Koçman Üniversitesi Amblemi" class="portal-logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+<span class="portal-logo-yedek" aria-hidden="true">🧬</span>
+</div>
+
+<span class="portal-etiket">YETKİLİ ERİŞİM PORTALI</span>
+<h2>MSKÜ Biyoloji Bölümü</h2>
+<p class="portal-aciklama">Yetkili moduna geçerek kimyasal ekleme, düzenleme, silme ve sipariş işlemlerini açmak için şifrenizi doğrulayın.</p>
+
+<button type="button" id="btn-sifreyi-giriniz" class="birincil-btn portal-tetik-btn">
+🔑 Şifreyi Giriniz
+</button>
+
+<form id="portal-sifre-form" class="portal-form gizli-form">
+<div class="alan portal-alan">
+<label for="portal-sifre-input">Yetkili Şifresi</label>
+<input type="password" id="portal-sifre-input" placeholder="Şifrenizi yazın..." autocomplete="current-password">
+</div>
+<p id="portal-hata-metni" class="sifre-hata" style="display:none;">Şifre hatalı! Lütfen tekrar deneyin.</p>
+<button type="submit" class="birincil-btn portal-onay-btn">✨ Doğrula ve Yetkili Moduna Geç</button>
+</form>
+</div>
+</div>
+
+<!-- Bildirim Kutusu (Toast) -->
+<div id="toast-alani" class="toast-alani" aria-live="polite"></div>
+
+<!-- Bilgilendirme, Düzenleme & Sipariş Modal Penceresi -->
+<div id="bilgi-modal" class="modal-arka-plan" aria-hidden="true">
+<div class="modal-kutu" role="dialog" aria-modal="true" aria-labelledby="modal-baslik">
+<div class="modal-ust">
+<h2 id="modal-baslik">Bilgilendirme</h2>
+<button type="button" id="modal-kapat" class="modal-kapat-btn" aria-label="Pencereyi kapat">✕</button>
+</div>
+<div id="modal-icerik" class="modal-icerik"></div>
+</div>
+</div>
+
+<script type="module" src="script.js"></script>
+</body>
+</html>
